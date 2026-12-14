@@ -1,0 +1,98 @@
+@startuml
+!pragma layout smetana
+left to right direction
+skinparam shadowing false
+skinparam usecase {
+  BackgroundColor #F4F8FF
+  BorderColor #1D3557
+}
+skinparam package {
+  BorderColor #8DA9C4
+  FontColor #1D3557
+}
+skinparam actorStyle awesome
+title Araç Servis ve Bakım Yönetim Sistemi - Use-Case Diyagramı
+
+actor "Kullanıcı\n(soyut)" as K
+actor "Müşteri" as M
+actor "Servis Personeli" as P
+actor "Yönetici" as Y
+
+K <|-- M
+K <|-- P
+K <|-- Y
+
+package "Ortak" {
+  usecase "Sisteme giriş yap" as UC_GIRIS
+  usecase "Profil görüntüle / güncelle\n(şifre değiştir)" as UC_PROFIL
+}
+
+package "Müşteri İşlemleri" {
+  usecase "Kayıt ol" as UC_KAYIT
+  usecase "Kendi araçlarını yönet\n(ekle, listele, detay, güncelle, sil)" as UC_ARAC
+  usecase "Servis randevusu oluştur\n(tarih, saat, servis türü, açıklama)" as UC_RANDEVU
+  usecase "Randevularını listele / detay" as UC_RANDEVU_LISTE
+  usecase "Randevusunu iptal et" as UC_RANDEVU_IPTAL
+  usecase "Aracın bakım/onarım\ngeçmişini görüntüle" as UC_GECMIS
+  usecase "İş emri durumunu takip et" as UC_TAKIP
+  usecase "Bildirimleri görüntüle" as UC_BILDIRIM
+}
+
+package "Servis Personeli İşlemleri" {
+  usecase "Müşteri / araç listele ve ara\n(ad, soyad, telefon, plaka)" as UC_ARA
+  usecase "Müşteri kaydı oluştur / güncelle" as UC_MUSTERI
+  usecase "Araç kaydı oluştur / güncelle" as UC_ARAC_P
+  usecase "Randevuları listele ve filtrele\n(tarih, müşteri, plaka, servis türü)" as UC_RANDEVU_FILTRE
+  usecase "Randevu onayla / güncelle / iptal et" as UC_RANDEVU_YONET
+  usecase "Randevudan iş emri oluştur" as UC_ISEMRI
+  usecase "İş emri durumunu güncelle" as UC_DURUM
+  usecase "Servis ücretini hesapla" as UC_UCRET
+  usecase "Servis geçmişini görüntüle" as UC_GECMIS_P
+}
+
+package "Yönetici İşlemleri" {
+  usecase "Personel yönetimi\n(ekle, listele, güncelle,\naktif/pasif, sil)" as UC_PERSONEL
+  usecase "Servis türü tanımla\n(fiyat)" as UC_SERVIS_TURU
+  usecase "Randevu ve iş emirlerini listele" as UC_LISTE_Y
+  usecase "Özet bilgi ekranı" as UC_OZET
+}
+
+package "Sistem Kuralları" {
+  usecase "Randevu çakışma ve\nkapasite kontrolü" as UC_KURAL
+  usecase "Müşteriye bildirim gönder" as UC_BILDIR
+  usecase "Servis geçmişini güncelle" as UC_GECMIS_GUNCELLE
+}
+
+K --> UC_GIRIS
+K --> UC_PROFIL
+
+M --> UC_KAYIT
+M --> UC_ARAC
+M --> UC_RANDEVU
+M --> UC_RANDEVU_LISTE
+M --> UC_RANDEVU_IPTAL
+M --> UC_GECMIS
+M --> UC_TAKIP
+M --> UC_BILDIRIM
+
+P --> UC_ARA
+P --> UC_MUSTERI
+P --> UC_ARAC_P
+P --> UC_RANDEVU_FILTRE
+P --> UC_RANDEVU_YONET
+P --> UC_ISEMRI
+P --> UC_DURUM
+P --> UC_GECMIS_P
+
+Y --> UC_PERSONEL
+Y --> UC_SERVIS_TURU
+Y --> UC_LISTE_Y
+Y --> UC_OZET
+
+UC_RANDEVU ..> UC_KURAL : <<include>>
+UC_RANDEVU_YONET ..> UC_KURAL : <<include>>
+UC_ISEMRI ..> UC_BILDIR : <<include>>
+UC_DURUM ..> UC_BILDIR : <<include>>
+UC_UCRET ..> UC_DURUM : <<extend>>
+UC_GECMIS_GUNCELLE ..> UC_DURUM : <<extend>>
+@enduml

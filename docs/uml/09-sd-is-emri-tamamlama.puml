@@ -1,0 +1,62 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #DCE8F7
+  BorderColor #1D3557
+}
+autonumber
+title Sıra Diyagramı 4 - İş Emrini Tamamlama ve Ücretlendirme (State + Strategy + Observer)
+
+actor "Servis Personeli" as P
+participant "IsEmriDetayPaneli" as UI
+participant "IsEmriService\n<<Subject>>" as IS
+participant "IsEmriDao" as ID
+participant "IsEmri\n<<Context>>" as E
+participant "BakimDevamEdiyorState" as ST
+participant "UcretStrategy\n(ör. SadikMusteri)" as US
+participant "DatabaseConnection\n<<Singleton>>" as DB
+participant "Observer'lar" as OBS
+
+P -> UI : "Tamamla ve Ücretlendir"
+UI -> IS : ucretStratejileri()
+IS --> UI : [Standart, Acil Servis, Sadık Müşteri, Garanti]
+P -> UI : ücret yöntemi ve teslim km seçer
+UI -> IS : ucretOnizle(id, strateji)
+IS --> UI : önizleme tutarı
+P -> UI : "Kaydet"
+UI -> IS : tamamla(isEmriId, strateji, km)
+IS -> IS : yetkiKontrol(IS_EMRI_YONETIMI)
+IS -> ID : idIleBul(isEmriId)
+ID -> ID : IsEmriStateFactory.createState("DEVAM_EDIYOR", isEmri)
+ID --> IS : isEmri (state = BakimDevamEdiyorState)
+IS -> DB : transactionIcindeCalistir(...)
+activate DB
+IS -> IS : km < aracın kayıtlı km'si mi? (öyleyse hata)
+IS -> E : setUcretStrategy(strateji)
+IS -> E : tamamla()
+E -> ST : state.tamamla()
+ST -> E : ucretHesapla()
+E -> US : hesapla(this)
+US --> E : işlemler toplamı x katsayı
+ST -> E : setToplamUcret(ucret), setUcretTipi(...)
+ST -> E : setState(new TamamlandiState(isEmri))
+IS -> ID : aracDao.kilometreGuncelle(...)\nisEmriDao.durumKaydet(isEmri)
+IS -> OBS : observerlariBilgilendir(isEmri, "DEVAM_EDIYOR")
+OBS -> OBS : MusteriBildirimObserver: müşteriye bildirim\nServisGecmisiObserver: servis_gecmisi kaydı\nRandevuDurumObserver: (TAMAMLANDI için değişiklik yok)
+DB -> DB : commit
+deactivate DB
+IS --> UI : başarılı
+UI --> P : "İş emri tamamlandı. Servis geçmişi güncellendi."
+
+== Geçersiz geçiş örneği ==
+P -> UI : "Teslim Et" (iş emri hâlâ Bekliyor durumunda)
+UI -> IS : teslimEt(id)
+IS -> E : teslimEt()
+E -> E : state.teslimEt()  [BekliyorState]
+E --> IS : IsKuraliException("'Bekliyor' durumundaki iş emri\niçin 'Teslim Et' işlemi yapılamaz.")
+IS -> DB : rollback
+IS --> UI : hata
+UI --> P : uyarı mesajı
+@enduml

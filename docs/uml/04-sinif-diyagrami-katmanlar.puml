@@ -1,0 +1,144 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D3557
+  HeaderBackgroundColor #DCE8F7
+}
+skinparam classBackgroundColor<<abstract>> #FFF4E0
+skinparam classBackgroundColor<<Singleton>> #E8F6EF
+skinparam package {
+  BorderColor #8DA9C4
+  FontColor #1D3557
+}
+title Sınıf Diyagramı - 2) Katmanlı Mimari: UI -> Service -> DAO -> SQLite
+
+package "ui.view (Sunum)" {
+  abstract class BaseView <<abstract>> {
+    - gorunum : Node
+    # {abstract} getBaslik() : String
+    # {abstract} icerikOlustur() : Node
+    + getGorunum() : Node
+  }
+  class AracView
+  class MusteriRandevuView
+  class RandevuYonetimView
+  class IsEmriYonetimView
+  class MusteriYonetimView
+  class PersonelYonetimView
+  class ServisTuruView
+  class OzetView
+  class "ProfilView, ServisGecmisiView,\nMusteriIsEmriView, BildirimView" as DigerView
+  BaseView <|-- AracView
+  BaseView <|-- MusteriRandevuView
+  BaseView <|-- RandevuYonetimView
+  BaseView <|-- IsEmriYonetimView
+  BaseView <|-- MusteriYonetimView
+  BaseView <|-- PersonelYonetimView
+  BaseView <|-- ServisTuruView
+  BaseView <|-- OzetView
+  BaseView <|-- DigerView
+}
+
+package "service (İş Kuralları + Yetki Kontrolü)" {
+  class AuthService {
+    + girisYap(email, sifre) : Kullanici
+    + musteriKaydiOlustur(...) : Musteri
+    + cikisYap() : void
+  }
+  class KullaniciService {
+    + profilGuncelle(...) : void
+    + musteriOlustur(...) : Musteri
+    + personelOlustur(...) : ServisPersoneli
+    + personelAktiflikDegistir(id, aktif) : void
+  }
+  class AracService {
+    + kendiAraclarim() : List<Arac>
+    + aracEkle(...) : Arac
+    + aracGuncelle(...) : void
+  }
+  class RandevuService {
+    + randevuOlustur(...) : Randevu
+    + onayla(id) : void
+    + musteriIptal(id) : void
+    + filtrele(...) : List<Randevu>
+    - kurallariKontrolEt(r : Randevu) : void
+  }
+  class IsEmriService {
+    + isEmriOlustur(...) : IsEmri
+    + islemeAl(id) : void
+    + tamamla(id, strateji, km) : void
+    + teslimEt(id) : void
+  }
+  class "ServisTuruService, ServisGecmisiService,\nBildirimService, RaporService" as DigerService
+}
+
+package "dao (Veri Erişimi - JDBC)" {
+  abstract class "BaseDao<T>" as BaseDao <<abstract>> {
+    # {abstract} satirdanNesneOlustur(rs : ResultSet) : T
+    # getConnection() : Connection
+    # listeSorgula(sql, params...) : List<T>
+    # tekSorgula(sql, params...) : T
+    # ekleVeIdDondur(sql, params...) : int
+    # calistir(sql, params...) : int
+    - hataDonustur(e : SQLException) : RuntimeException
+  }
+  class KullaniciDao
+  class AracDao
+  class RandevuDao
+  class IsEmriDao
+  class ServisTuruDao
+  class ServisGecmisiDao
+  class BildirimDao
+  BaseDao <|-- KullaniciDao
+  BaseDao <|-- AracDao
+  BaseDao <|-- RandevuDao
+  BaseDao <|-- IsEmriDao
+  BaseDao <|-- ServisTuruDao
+  BaseDao <|-- ServisGecmisiDao
+  BaseDao <|-- BildirimDao
+}
+
+package "config" {
+  class DatabaseConnection <<Singleton>> {
+    - {static} instance : DatabaseConnection
+    - connection : Connection
+    - DatabaseConnection()
+    + {static} getInstance() : DatabaseConnection
+    + transactionIcindeCalistir(is : Runnable) : void
+  }
+  class OturumYoneticisi <<Singleton>> {
+    - {static} instance : OturumYoneticisi
+    - aktifKullanici : Kullanici
+    + {static} getInstance() : OturumYoneticisi
+    + yetkiKontrol(yetki : Yetki) : void
+  }
+}
+
+class "SQLite (arac_servis.db)" as DB <<veritabanı>>
+
+AracView ..> AracService
+MusteriRandevuView ..> RandevuService
+RandevuYonetimView ..> RandevuService
+RandevuYonetimView ..> IsEmriService
+IsEmriYonetimView ..> IsEmriService
+MusteriYonetimView ..> KullaniciService
+PersonelYonetimView ..> KullaniciService
+DigerView ..> DigerService
+
+AuthService --> KullaniciDao
+KullaniciService --> KullaniciDao
+AracService --> AracDao
+RandevuService --> RandevuDao
+IsEmriService --> IsEmriDao
+DigerService --> ServisGecmisiDao
+
+AuthService ..> OturumYoneticisi
+RandevuService ..> OturumYoneticisi : yetkiKontrol()
+IsEmriService ..> OturumYoneticisi : yetkiKontrol()
+IsEmriService ..> DatabaseConnection : transaction
+BaseDao ..> DatabaseConnection : getInstance()
+DatabaseConnection --> DB
+@enduml

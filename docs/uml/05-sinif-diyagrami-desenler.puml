@@ -1,0 +1,151 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D3557
+  HeaderBackgroundColor #DCE8F7
+}
+skinparam classBackgroundColor<<abstract>> #FFF4E0
+skinparam package {
+  BorderColor #8DA9C4
+  FontColor #1D3557
+}
+title Sınıf Diyagramı - 3) Tasarım Desenleri (State, Strategy, Observer, Builder, Factory)
+
+class IsEmri <<Context>> {
+  - state : IsEmriState
+  - ucretStrategy : UcretStrategy
+  + islemeAl() : void
+  + bakimaBasla() : void
+  + tamamla() : void
+  + teslimEt() : void
+  + iptalEt() : void
+  + setState(s : IsEmriState) : void
+  + setUcretStrategy(s : UcretStrategy) : void
+  + ucretHesapla() : double
+}
+
+package "state (STATE)" {
+  interface IsEmriState {
+    + islemeAl() : void
+    + bakimaBasla() : void
+    + tamamla() : void
+    + teslimEt() : void
+    + iptalEt() : void
+    + getKod() : String
+    + getAd() : String
+    + duzenlenebilirMi() : boolean
+    + getYapilabilecekIslemler() : List<String>
+  }
+  abstract class AbstractIsEmriState <<abstract>> {
+    # isEmri : IsEmri
+    # gecersizGecis(islemAdi) : IsKuraliException
+    + islemeAl() : void
+    + bakimaBasla() : void
+    + tamamla() : void
+    + teslimEt() : void
+    + iptalEt() : void
+  }
+  class BekliyorState
+  class IslemeAlindiState
+  class BakimDevamEdiyorState
+  class TamamlandiState
+  class TeslimEdildiState
+  class IptalEdildiState
+  IsEmriState <|.. AbstractIsEmriState
+  AbstractIsEmriState <|-- BekliyorState
+  AbstractIsEmriState <|-- IslemeAlindiState
+  AbstractIsEmriState <|-- BakimDevamEdiyorState
+  AbstractIsEmriState <|-- TamamlandiState
+  AbstractIsEmriState <|-- TeslimEdildiState
+  AbstractIsEmriState <|-- IptalEdildiState
+}
+
+package "strategy (STRATEGY)" {
+  interface UcretStrategy {
+    + hesapla(isEmri : IsEmri) : double
+    + getAd() : String
+  }
+  class StandartUcretStrategy
+  class AcilServisUcretStrategy
+  class SadikMusteriUcretStrategy
+  class GarantiKapsamiUcretStrategy
+  UcretStrategy <|.. StandartUcretStrategy
+  UcretStrategy <|.. AcilServisUcretStrategy
+  UcretStrategy <|.. SadikMusteriUcretStrategy
+  UcretStrategy <|.. GarantiKapsamiUcretStrategy
+}
+
+package "observer (OBSERVER)" {
+  interface IsEmriSubject {
+    + observerEkle(o : IsEmriObserver) : void
+    + observerCikar(o : IsEmriObserver) : void
+    + observerlariBilgilendir(isEmri, eskiDurumKodu) : void
+  }
+  interface IsEmriObserver {
+    + guncelle(isEmri : IsEmri, eskiDurumKodu : String) : void
+  }
+  class IsEmriService {
+    - observers : List<IsEmriObserver>
+    + isEmriOlustur(...) : IsEmri
+    + tamamla(id, strateji, km) : void
+    - durumDegistir(id, gecis) : void
+  }
+  class MusteriBildirimObserver
+  class ServisGecmisiObserver
+  class RandevuDurumObserver
+  IsEmriSubject <|.. IsEmriService
+  IsEmriObserver <|.. MusteriBildirimObserver
+  IsEmriObserver <|.. ServisGecmisiObserver
+  IsEmriObserver <|.. RandevuDurumObserver
+  IsEmriService o--> "0..*" IsEmriObserver : observers
+}
+
+package "builder (BUILDER)" {
+  interface IsEmriBuilder {
+    + setRandevu(r : Randevu) : void
+    + setPersonel(p : ServisPersoneli) : void
+    + setAciklama(a : String) : void
+    + islemEkle(st : ServisTuru) : void
+    + islemEkle(ad : String, ucret : double) : void
+    + setTahminiMaliyet(t : double) : void
+    + build() : IsEmri
+  }
+  class StandartIsEmriBuilder {
+    - isEmri : IsEmri
+    + build() : IsEmri
+  }
+  class IsEmriDirector {
+    - isEmriBuilder : IsEmriBuilder
+    + randevudanIsEmriOlustur(...) : IsEmri
+    + kapsamliBakimIsEmriOlustur(...) : IsEmri
+  }
+  IsEmriBuilder <|.. StandartIsEmriBuilder
+  IsEmriDirector o--> IsEmriBuilder
+}
+
+package "factory (FACTORY)" {
+  class KullaniciFactory {
+    + createKullanici(rol : String) : Kullanici
+  }
+  class IsEmriStateFactory {
+    + createState(kod : String, isEmri : IsEmri) : IsEmriState
+  }
+}
+
+abstract class Kullanici <<abstract>>
+class KullaniciDao
+class IsEmriDao
+
+IsEmri o--> IsEmriState : state
+IsEmri o--> UcretStrategy : ucretStrategy
+AbstractIsEmriState --> IsEmri : context
+IsEmriService ..> IsEmriDirector : kullanır
+StandartIsEmriBuilder ..> IsEmri : <<create>>
+KullaniciFactory ..> Kullanici : <<create>>
+IsEmriStateFactory ..> IsEmriState : <<create>>
+KullaniciDao ..> KullaniciFactory
+IsEmriDao ..> IsEmriStateFactory
+@enduml

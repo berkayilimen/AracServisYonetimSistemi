@@ -1,0 +1,114 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam linetype ortho
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D3557
+  HeaderBackgroundColor #DCE8F7
+}
+title Araç Servis ve Bakım Yönetim Sistemi - ER Diyagramı (SQLite)
+
+entity "kullanici" as kullanici {
+  * id : INTEGER <<PK>>
+  --
+  * ad : TEXT
+  * soyad : TEXT
+  * email : TEXT <<UNIQUE>>
+  * telefon : TEXT
+  * sifre_hash : TEXT
+  * rol : TEXT <<CHECK: MUSTERI | PERSONEL | YONETICI>>
+  adres : TEXT
+  uzmanlik : TEXT
+  * aktif : INTEGER (0/1)
+  * kayit_tarihi : TEXT
+}
+
+entity "arac" as arac {
+  * id : INTEGER <<PK>>
+  --
+  * musteri_id : INTEGER <<FK>>
+  * plaka : TEXT <<UNIQUE>>
+  * marka : TEXT
+  * model : TEXT
+  * model_yili : INTEGER
+  * kilometre : INTEGER (CHECK ≥ 0)
+}
+
+entity "servis_turu" as servis_turu {
+  * id : INTEGER <<PK>>
+  --
+  * ad : TEXT <<UNIQUE>>
+  aciklama : TEXT
+  * fiyat : REAL
+  * aktif : INTEGER (0/1)
+}
+
+entity "randevu" as randevu {
+  * id : INTEGER <<PK>>
+  --
+  * arac_id : INTEGER <<FK>>
+  * servis_turu_id : INTEGER <<FK>>
+  * tarih : TEXT
+  * saat : TEXT
+  aciklama : TEXT
+  * durum : TEXT <<CHECK>>
+  * olusturma_tarihi : TEXT
+}
+
+entity "is_emri" as is_emri {
+  * id : INTEGER <<PK>>
+  --
+  * randevu_id : INTEGER <<FK, UNIQUE>>
+  * personel_id : INTEGER <<FK>>
+  aciklama : TEXT
+  * tahmini_maliyet : REAL
+  toplam_ucret : REAL
+  ucret_tipi : TEXT
+  * durum : TEXT <<CHECK>>
+  * olusturma_tarihi : TEXT
+  tamamlanma_tarihi : TEXT
+  teslim_tarihi : TEXT
+}
+
+entity "is_emri_islem" as is_emri_islem {
+  * id : INTEGER <<PK>>
+  --
+  * is_emri_id : INTEGER <<FK>>
+  servis_turu_id : INTEGER <<FK>>
+  * islem_adi : TEXT
+  * ucret : REAL
+}
+
+entity "servis_gecmisi" as servis_gecmisi {
+  * id : INTEGER <<PK>>
+  --
+  * arac_id : INTEGER <<FK>>
+  * is_emri_id : INTEGER <<FK, UNIQUE>>
+  * tarih : TEXT
+  * yapilan_islemler : TEXT
+  * kilometre : INTEGER
+  * ucret : REAL
+}
+
+entity "bildirim" as bildirim {
+  * id : INTEGER <<PK>>
+  --
+  * kullanici_id : INTEGER <<FK>>
+  * mesaj : TEXT
+  * tarih : TEXT
+  * okundu : INTEGER (0/1)
+}
+
+kullanici ||--o{ arac : "sahibidir\n(musteri_id)"
+kullanici ||--o{ is_emri : "atanır\n(personel_id)"
+kullanici ||--o{ bildirim : "alır"
+arac ||--o{ randevu : "için alınır"
+servis_turu ||--o{ randevu : "türüdür"
+randevu ||--o| is_emri : "dönüşür"
+is_emri ||--|{ is_emri_islem : "içerir"
+servis_turu |o--o{ is_emri_islem : "kaynağıdır"
+arac ||--o{ servis_gecmisi : "geçmişi"
+is_emri ||--o| servis_gecmisi : "tamamlanınca\noluşturur"
+@enduml

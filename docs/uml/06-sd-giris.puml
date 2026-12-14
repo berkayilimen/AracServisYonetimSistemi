@@ -1,0 +1,53 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #DCE8F7
+  BorderColor #1D3557
+}
+autonumber
+title Sıra Diyagramı 1 - Sisteme Giriş ve Rol Bazlı Menü (Singleton + Factory)
+
+actor "Kullanıcı" as U
+participant "GirisEkrani" as UI
+participant "AuthService" as AS
+participant "KullaniciDao" as KD
+participant "DatabaseConnection\n<<Singleton>>" as DB
+participant "KullaniciFactory" as KF
+participant "OturumYoneticisi\n<<Singleton>>" as OY
+participant "AnaEkran" as AE
+
+U -> UI : e-posta ve şifreyi girer,\n"Giriş Yap"a tıklar
+UI -> AS : girisYap(email, sifre)
+AS -> AS : Dogrulama.bosOlamaz(...)
+AS -> KD : emailIleBul(email)
+KD -> DB : getInstance().getConnection()
+DB --> KD : Connection
+KD -> KD : SELECT * FROM kullanici WHERE email = ?
+KD -> KF : createKullanici(rs.getString("rol"))
+note right of KF
+  "MUSTERI"  -> new Musteri()
+  "PERSONEL" -> new ServisPersoneli()
+  "YONETICI" -> new Yonetici()
+end note
+KF --> KD : Kullanici (somut alt sınıf)
+KD --> AS : kullanici
+alt kullanıcı yok veya şifre hatalı
+  AS --> UI : IsKuraliException("E-posta veya şifre hatalı.")
+  UI --> U : hata mesajı
+else hesap pasif
+  AS --> UI : IsKuraliException("Hesabınız pasif durumdadır...")
+  UI --> U : hata mesajı
+else giriş başarılı
+  AS -> AS : SifreUtil.dogrula(sifre, sifreHash)
+  AS -> OY : getInstance().oturumAc(kullanici)
+  AS --> UI : kullanici
+  UI -> AE : Navigator.anaEkran()
+  loop her menü öğesi için
+    AE -> OY : getAktifKullanici().yetkisiVarMi(yetki)
+    OY --> AE : true / false
+  end
+  AE --> U : yalnızca rolün yetkili olduğu menüler gösterilir
+end
+@enduml

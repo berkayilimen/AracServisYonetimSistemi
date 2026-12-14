@@ -1,0 +1,56 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #DCE8F7
+  BorderColor #1D3557
+}
+autonumber
+title Sıra Diyagramı 3 - Randevudan İş Emri Oluşturma (Builder + Observer)
+
+actor "Servis Personeli" as P
+participant "RandevuYonetimView" as UI
+participant "IsEmriService\n<<Subject>>" as IS
+participant "IsEmriDirector" as DIR
+participant "StandartIsEmriBuilder" as B
+participant "DatabaseConnection\n<<Singleton>>" as DB
+participant "IsEmriDao" as ID
+participant "MusteriBildirimObserver" as O1
+participant "ServisGecmisiObserver" as O2
+participant "RandevuDurumObserver" as O3
+
+P -> UI : onaylı randevuyu seçer,\n"İş Emri Oluştur" (personel, açıklama, tahmini maliyet)
+UI -> IS : isEmriOlustur(randevuId, personelId, aciklama, tahmini, kapsamli)
+IS -> IS : yetkiKontrol(IS_EMRI_YONETIMI)\nrandevu, servis türü ve aktif personel okunur
+IS -> DIR ** : new IsEmriDirector(new StandartIsEmriBuilder())
+IS -> DIR : randevudanIsEmriOlustur(randevu, servisTuru, personel, aciklama, tahmini)
+DIR -> B : setRandevu(randevu)
+DIR -> B : setPersonel(personel)
+DIR -> B : setAciklama(aciklama)
+DIR -> B : islemEkle(servisTuru)
+DIR -> B : setTahminiMaliyet(tahmini)
+DIR -> B : build()
+alt randevu ONAYLANDI değil / personel yok / işlem kalemi yok
+  B --> IS : IsKuraliException
+  IS --> UI : hata
+  UI --> P : uyarı mesajı
+else geçerli
+  B --> DIR : IsEmri (state = BekliyorState)
+  DIR --> IS : isEmri
+  IS -> DB : transactionIcindeCalistir(...)
+  activate DB
+  DB -> ID : ekle(isEmri)  [is_emri + is_emri_islem]
+  DB -> IS : observerlariBilgilendir(isEmri, null)
+  IS -> O1 : guncelle(isEmri, null)
+  O1 -> O1 : bildirim: "#id numaralı iş emri oluşturuldu"
+  IS -> O2 : guncelle(isEmri, null)
+  O2 -> O2 : durum TAMAMLANDI değil, işlem yok
+  IS -> O3 : guncelle(isEmri, null)
+  O3 -> O3 : randevu durumu = IS_EMRI_ACILDI
+  DB -> DB : commit (hata olursa rollback)
+  deactivate DB
+  IS --> UI : isEmri
+  UI --> P : "#id numaralı iş emri oluşturuldu" bilgisi
+end
+@enduml

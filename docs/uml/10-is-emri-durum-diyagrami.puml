@@ -1,0 +1,28 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #F4F8FF
+  BorderColor #1D3557
+}
+title İş Emri Durum Diyagramı (State deseni - geçerli geçişler)
+
+[*] --> Bekliyor : İş emri oluşturuldu\n(IsEmriDirector / Builder)
+Bekliyor --> IslemeAlindi : islemeAl()
+Bekliyor --> IptalEdildi : iptalEt()
+IslemeAlindi --> BakimDevamEdiyor : bakimaBasla()
+IslemeAlindi --> IptalEdildi : iptalEt()
+BakimDevamEdiyor --> Tamamlandi : tamamla()\n[en az 1 işlem kalemi]\nücret = UcretStrategy.hesapla()
+Tamamlandi --> TeslimEdildi : teslimEt()
+TeslimEdildi --> [*]
+IptalEdildi --> [*]
+
+state "Bekliyor" as Bekliyor : BekliyorState\nişlem kalemi düzenlenebilir
+state "İşleme Alındı" as IslemeAlindi : IslemeAlindiState\nişlem kalemi düzenlenebilir
+state "Bakım/Onarım Devam Ediyor" as BakimDevamEdiyor : BakimDevamEdiyorState\nişlem kalemi düzenlenebilir
+state "Tamamlandı" as Tamamlandi : TamamlandiState\nservis geçmişine yazılır (Observer)
+state "Teslim Edildi" as TeslimEdildi : TeslimEdildiState\nson durum, randevu TAMAMLANDI
+state "İptal Edildi" as IptalEdildi : IptalEdildiState\nson durum, randevu IPTAL_EDILDI
+
+note "Diyagramda olmayan her geçiş\nAbstractIsEmriState tarafından\nIsKuraliException ile reddedilir." as N1
+@enduml

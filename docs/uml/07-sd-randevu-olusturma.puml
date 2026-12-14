@@ -1,0 +1,49 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam participant {
+  BackgroundColor #DCE8F7
+  BorderColor #1D3557
+}
+autonumber
+title Sıra Diyagramı 2 - Müşterinin Servis Randevusu Oluşturması (İş Kuralları)
+
+actor "Müşteri" as M
+participant "MusteriRandevuView" as UI
+participant "SaatSecici" as SS
+participant "RandevuService" as RS
+participant "OturumYoneticisi\n<<Singleton>>" as OY
+participant "AracService" as AS
+participant "RandevuDao" as RD
+
+M -> UI : araç, servis türü ve tarih seçer
+UI -> SS : yukle(tarih, null)
+SS -> RS : bosKontenjanlar(tarih, null)
+RS -> RD : saatDilimiDolulugu(tarih, saat) (her saat için)
+RS --> SS : Map<saat, boşYer>
+SS --> M : dolu / geçmiş saatler pasif gösterilir
+M -> UI : saat ve açıklama girer,\n"Randevu Oluştur"
+UI -> RS : randevuOlustur(aracId, servisTuruId, tarih, saat, aciklama)
+RS -> OY : yetkiKontrol(KENDI_RANDEVU_YONETIMI)
+RS -> AS : aracGetir(aracId)
+note right of AS : Araç başka müşteriye aitse\nYetkisizErisimException
+AS --> RS : arac
+RS -> RS : kurallariKontrolEt(randevu)
+activate RS
+RS -> RS : geçmiş tarih mi? pazar günü mü?\nçalışma saati içinde mi?
+RS -> RD : aracinGunlukAktifRandevuSayisi(aracId, tarih)
+RD --> RS : adet
+RS -> RD : saatDilimiDolulugu(tarih, saat)
+RD --> RS : dolu
+deactivate RS
+alt kural ihlali (geçmiş tarih / pazar / aynı gün ikinci randevu / kapasite = 3 dolu)
+  RS --> UI : IsKuraliException(açıklayıcı mesaj)
+  UI --> M : "İşlem yapılamadı" uyarısı, kayıt yapılmaz
+else kurallar sağlandı
+  RS -> RD : ekle(randevu)  [durum = BEKLIYOR]
+  RD --> RS : id
+  RS --> UI : randevu
+  UI --> M : "Randevunuz oluşturuldu, onay bekliyor" bilgisi
+end
+@enduml

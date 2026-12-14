@@ -1,0 +1,230 @@
+/* Araç Servis ve Bakım Yönetim Sistemi - ortak stil dosyası */
+
+.root {
+    -fx-font-family: "Segoe UI", "Arial", sans-serif;
+    -fx-font-size: 13px;
+    -fx-base: #f4f6f9;
+    -fx-accent: #1f6feb;
+    -fx-focus-color: #1f6feb;
+    -fx-faint-focus-color: #1f6feb22;
+}
+
+/* ---------- Giriş / Kayıt ---------- */
+.giris-arka-plan {
+    -fx-background-color: linear-gradient(to bottom right, #1d3557, #457b9d);
+}
+
+.giris-karti {
+    -fx-background-color: white;
+    -fx-background-radius: 10;
+    -fx-padding: 28;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.25), 18, 0, 0, 4);
+}
+
+.giris-baslik {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d3557;
+}
+
+.giris-alt-baslik {
+    -fx-font-size: 13px;
+    -fx-text-fill: #6c757d;
+}
+
+.demo-bilgi {
+    -fx-font-size: 11px;
+    -fx-text-fill: #495057;
+    -fx-background-color: #f1f3f5;
+    -fx-background-radius: 6;
+    -fx-padding: 8;
+}
+
+/* ---------- Ana ekran ---------- */
+.ust-bar {
+    -fx-background-color: #1d3557;
+    -fx-padding: 10 18 10 18;
+}
+
+.ust-bar-baslik {
+    -fx-text-fill: white;
+    -fx-font-size: 17px;
+    -fx-font-weight: bold;
+}
+
+.ust-bar-kullanici {
+    -fx-text-fill: #dbe4ee;
+}
+
+.btn-cikis {
+    -fx-background-color: #e63946;
+    -fx-text-fill: white;
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.yan-menu {
+    -fx-background-color: #ffffff;
+    -fx-border-color: transparent #dee2e6 transparent transparent;
+    -fx-padding: 12 8 12 8;
+}
+
+.menu-butonu {
+    -fx-background-color: transparent;
+    -fx-text-fill: #343a40;
+    -fx-alignment: center-left;
+    -fx-padding: 9 12 9 12;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+
+.menu-butonu:hover {
+    -fx-background-color: #e9ecef;
+}
+
+.menu-butonu.secili {
+    -fx-background-color: #1f6feb;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.icerik-alani {
+    -fx-background-color: #f4f6f9;
+    -fx-background: #f4f6f9;
+}
+
+.sayfa-basligi {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d3557;
+}
+
+.bolum-basligi {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d3557;
+}
+
+.kart {
+    -fx-background-color: white;
+    -fx-background-radius: 8;
+    -fx-border-color: #e3e7ec;
+    -fx-border-radius: 8;
+    -fx-padding: 14;
+}
+
+.form-etiket {
+    -fx-text-fill: #495057;
+    -fx-font-weight: bold;
+}
+
+.ipucu {
+    -fx-text-fill: #6c757d;
+    -fx-font-size: 12px;
+    -fx-font-style: italic;
+}
+
+.vurgulu {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #1d3557;
+}
+
+/* ---------- Butonlar ---------- */
+.button {
+    -fx-background-radius: 5;
+    -fx-cursor: hand;
+}
+
+.btn-birincil {
+    -fx-background-color: #1f6feb;
+    -fx-text-fill: white;
+}
+
+.btn-birincil:hover {
+    -fx-background-color: #1a5fd0;
+}
+
+.btn-basari {
+    -fx-background-color: #2a9d8f;
+    -fx-text-fill: white;
+}
+
+.btn-basari:hover {
+    -fx-background-color: #238478;
+}
+
+.btn-tehlike {
+    -fx-background-color: #e63946;
+    -fx-text-fill: white;
+}
+
+.btn-tehlike:hover {
+    -fx-background-color: #c92f3b;
+}
+
+.btn-durum {
+    -fx-background-color: #f4a261;
+    -fx-text-fill: white;
+}
+
+.btn-durum:hover {
+    -fx-background-color: #e08e4c;
+}
+
+.button:disabled {
+    -fx-opacity: 0.45;
+}
+
+/* ---------- İş emri durum etiketleri (State) ---------- */
+.durum-etiketi {
+    -fx-padding: 4 10 4 10;
+    -fx-background-radius: 12;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+.durum-bekliyor { -fx-background-color: #6c757d; }
+.durum-isleme_alindi { -fx-background-color: #1f6feb; }
+.durum-devam_ediyor { -fx-background-color: #f4a261; }
+.durum-tamamlandi { -fx-background-color: #2a9d8f; }
+.durum-teslim_edildi { -fx-background-color: #1d3557; }
+.durum-iptal_edildi { -fx-background-color: #e63946; }
+
+/* ---------- Özet (dashboard) ---------- */
+.ozet-karti {
+    -fx-border-color: transparent transparent transparent #1f6feb;
+    -fx-border-width: 0 0 0 4;
+}
+
+.ozet-baslik {
+    -fx-text-fill: #6c757d;
+    -fx-font-size: 12px;
+}
+
+.ozet-deger {
+    -fx-text-fill: #1d3557;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+}
+
+/* ---------- Tablolar ---------- */
+.table-view {
+    -fx-background-color: white;
+    -fx-border-color: #dee2e6;
+}
+
+.table-row-cell.okunmamis {
+    -fx-font-weight: bold;
+    -fx-background-color: #e7f1ff;
+}
+
+.table-row-cell.okunmamis:selected {
+    -fx-background-color: -fx-accent;
+}
+
+/* ---------- Tarih seçici: kapalı günler ---------- */
+.kapali-gun {
+    -fx-background-color: #f1f3f5;
+    -fx-text-fill: #adb5bd;
+}

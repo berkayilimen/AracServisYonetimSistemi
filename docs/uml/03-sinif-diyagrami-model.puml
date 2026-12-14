@@ -1,0 +1,172 @@
+@startuml
+!pragma layout smetana
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #1D3557
+  HeaderBackgroundColor #DCE8F7
+}
+skinparam classBackgroundColor<<abstract>> #FFF4E0
+title Sınıf Diyagramı - 1) Model Katmanı (com.aracservis.model)
+
+abstract class Kullanici <<abstract>> {
+  - id : int
+  - ad : String
+  - soyad : String
+  - email : String
+  - telefon : String
+  - sifreHash : String
+  - aktif : boolean
+  - kayitTarihi : String
+  + {abstract} getRol() : Rol
+  # {abstract} getYetkiler() : Set<Yetki>
+  + yetkisiVarMi(yetki : Yetki) : boolean
+  + getAdSoyad() : String
+}
+
+class Musteri {
+  - adres : String
+  + getRol() : Rol
+  # getYetkiler() : Set<Yetki>
+}
+
+class ServisPersoneli {
+  - uzmanlik : String
+  + getRol() : Rol
+  # getYetkiler() : Set<Yetki>
+}
+
+class Yonetici {
+  + getRol() : Rol
+  # getYetkiler() : Set<Yetki>
+}
+
+enum Rol {
+  MUSTERI
+  PERSONEL
+  YONETICI
+}
+
+enum Yetki {
+  PROFIL_YONETIMI
+  KENDI_ARAC_YONETIMI
+  KENDI_RANDEVU_YONETIMI
+  KENDI_IS_EMRI_TAKIBI
+  KENDI_SERVIS_GECMISI
+  BILDIRIM_GORUNTULEME
+  MUSTERI_YONETIMI
+  ARAC_YONETIMI
+  RANDEVU_YONETIMI
+  IS_EMRI_YONETIMI
+  SERVIS_GECMISI_GORUNTULEME
+  RANDEVU_LISTELEME
+  IS_EMRI_LISTELEME
+  PERSONEL_YONETIMI
+  SERVIS_TURU_YONETIMI
+  OZET_RAPOR_GORUNTULEME
+}
+
+class Arac {
+  - id : int
+  - musteriId : int
+  - plaka : String
+  - marka : String
+  - model : String
+  - modelYili : int
+  - kilometre : int
+}
+
+class ServisTuru {
+  - id : int
+  - ad : String
+  - aciklama : String
+  - fiyat : double
+  - aktif : boolean
+}
+
+class Randevu {
+  - id : int
+  - aracId : int
+  - servisTuruId : int
+  - tarih : String
+  - saat : String
+  - aciklama : String
+  - durum : RandevuDurumu
+  - olusturmaTarihi : String
+}
+
+enum RandevuDurumu {
+  BEKLIYOR
+  ONAYLANDI
+  IS_EMRI_ACILDI
+  TAMAMLANDI
+  IPTAL_EDILDI
+  + aktifMi() : boolean
+  + degistirilebilirMi() : boolean
+}
+
+class IsEmri {
+  - id : int
+  - randevuId : int
+  - personelId : int
+  - aciklama : String
+  - tahminiMaliyet : double
+  - toplamUcret : Double
+  - ucretTipi : String
+  - state : IsEmriState
+  - ucretStrategy : UcretStrategy
+  + islemeAl() : void
+  + bakimaBasla() : void
+  + tamamla() : void
+  + teslimEt() : void
+  + iptalEt() : void
+  + setState(state : IsEmriState) : void
+  + setUcretStrategy(s : UcretStrategy) : void
+  + ucretHesapla() : double
+  + getIslemlerToplami() : double
+}
+
+class IsEmriIslem {
+  - id : int
+  - isEmriId : int
+  - servisTuruId : Integer
+  - islemAdi : String
+  - ucret : double
+}
+
+class ServisGecmisi {
+  - id : int
+  - aracId : int
+  - isEmriId : int
+  - tarih : String
+  - yapilanIslemler : String
+  - kilometre : int
+  - ucret : double
+}
+
+class Bildirim {
+  - id : int
+  - kullaniciId : int
+  - mesaj : String
+  - tarih : String
+  - okundu : boolean
+}
+
+Kullanici <|-- Musteri
+Kullanici <|-- ServisPersoneli
+Kullanici <|-- Yonetici
+Kullanici ..> Rol
+Kullanici ..> Yetki
+
+Musteri "1" -- "0..*" Arac : sahibidir >
+Arac "1" -- "0..*" Randevu : < için
+ServisTuru "1" -- "0..*" Randevu : < türü
+Randevu --> RandevuDurumu
+Randevu "1" -- "0..1" IsEmri : dönüşür >
+ServisPersoneli "1" -- "0..*" IsEmri : < atanan
+IsEmri "1" *-- "1..*" IsEmriIslem : içerir
+Arac "1" -- "0..*" ServisGecmisi
+IsEmri "1" -- "0..1" ServisGecmisi : oluşturur >
+Kullanici "1" -- "0..*" Bildirim : alır >
+@enduml

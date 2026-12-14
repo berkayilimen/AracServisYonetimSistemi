@@ -1,0 +1,20 @@
+# Maven derleme çıktıları
+target/
+
+# Uygulama çalışınca oluşan SQLite veritabanı (ilk açılışta otomatik oluşturulur)
+*.db
+*.db-journal
+
+# IDE dosyaları
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+bin/
+out/
+
+# İşletim sistemi dosyaları
+.DS_Store
+Thumbs.db
