@@ -186,7 +186,7 @@ PlantUML kaynak dosyaları (`.puml`) ve görüntüleri (`.png`) [docs/uml](docs/
 ### Adımlar
 ```bash
 # 1. Depoyu klonlayın
-git clone <depo-adresi>
+git clone https://github.com/berkayilimen/AracServisYonetimSistemi.git
 cd AracServisYonetimSistemi
 
 # 2. Uygulamayı çalıştırın
