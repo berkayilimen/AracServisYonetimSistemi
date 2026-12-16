@@ -10,6 +10,15 @@ Kırklareli Üniversitesi, Yazılım Mühendisliği Bölümü
 | Berkay İlimen | [github.com/berkayilimen](https://github.com/berkayilimen) |
 | Toprak Kaya | [github.com/Toprak58](https://github.com/Toprak58) |
 
+### Görev Dağılımı
+
+| Üye | Kod ve Testler | Sorumlu Olduğu Desenler ve Konular | Dokümantasyon |
+|-----|----------------|------------------------------------|---------------|
+| **Berkay İlimen** | Proje altyapısı (Maven, JavaFX iskeleti), SQLite şeması ve demo veriler, DAO katmanı, giriş/oturum ve rol bazlı yetkilendirme, randevu ve iş emri servisleri, testler | Singleton (`DatabaseConnection`, `OturumYoneticisi`), Factory (`KullaniciFactory`, `IsEmriStateFactory`), State (iş emri durumları), Strategy (ücret hesaplama), soyut sınıflar `Kullanici` ve `BaseDao` | ER diyagramı, sınıf diyagramları, README |
+| **Toprak Kaya** | Kullanıcı arayüzü ekranları (müşteri, personel ve yönetici ekranları, ortak bileşenler, tema), bildirim ve servis geçmişi akışı, iş emri oluşturma | Observer (bildirim, servis geçmişi ve randevu güncellemeleri), Builder (iş emri oluşturma), soyut sınıflar `BaseView` ve `AbstractIsEmriState` | Use-Case diyagramı, sıra diyagramları, tasarım deseni dokümanı |
+
+Her ekip üyesi kendi GitHub hesabından commit atar. Yeni geliştirmeler ayrı bir dalda (branch) yapılır ve Pull Request ile `main` dalına alınır.
+
 ---
 
 ## 1. Projenin Amacı
