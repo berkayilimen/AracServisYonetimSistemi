@@ -1,5 +1,12 @@
 # Araç Servis ve Bakım Yönetim Sistemi (PRJ-6)
 
+![Java 17+](https://img.shields.io/badge/Java-17%2B-ED8B00?style=flat&logo=openjdk&logoColor=white)
+![JavaFX 21](https://img.shields.io/badge/JavaFX-21-007396?style=flat)
+![SQLite](https://img.shields.io/badge/SQLite-3-003B57?style=flat&logo=sqlite&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-3.9-C71A36?style=flat&logo=apachemaven&logoColor=white)
+![JUnit 5](https://img.shields.io/badge/JUnit-5-25A162?style=flat&logo=junit5&logoColor=white)
+![PlantUML](https://img.shields.io/badge/UML-PlantUML-4A90D9?style=flat)
+
 Kırklareli Üniversitesi, Yazılım Mühendisliği Bölümü
 **YAZ16303 Yazılım Mimarisi ve Tasarımı** dönem projesi
 
